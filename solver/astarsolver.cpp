@@ -112,6 +112,9 @@ bool AStarSolver::solve() {
     // this way we dont have to modify the AStarNodes in the openList whene needed which is not really possible,
     // instead we just add a new node in the openList and check in the closedList each time if the current state has been already seen
 
+    // a map to memorize where we come from : current state -> {last state, done move}
+    std::map<AStarState, std::pair<AStarState, Direction>> cameFrom; // the map is based on a red-black tree, exactly like the std::set
+
     // 3. put the initial AStarNode in the openList
     int startH = calculateHeuristic(startState);
     openList.push({startState, 0, startH});
@@ -124,6 +127,49 @@ bool AStarSolver::solve() {
         // win condition : are all the boxes on a depot ?
         if (currentNode.hCost == 0) {
             std::cout << "Solution trouvee en " << currentNode.gCost << " mouvements !" << std::endl;
+
+            // reconstruction of the path
+            std::vector<Direction> path;
+            AStarState currentState = currentNode.state;
+
+            // As long as we haven't reached back to the beginning (the initial state has no parent in cameFrom)
+            auto it = cameFrom.find(currentState);
+            while (it != cameFrom.end()) {
+                const AStarState& previousState = it->second.first;
+                Direction move = it->second.second;
+
+                path.push_back(move);
+                currentState = previousState;
+
+                it = cameFrom.find(currentState);
+            }
+
+            // we reached back from the end, so the path is upside down
+            std::reverse(path.begin(), path.end());
+
+            // ////////////////////////////////////////////////////////// ici prendre la sequence et lutiliser pour deplacer l'ia en direct dans le jeu !!!!
+            std::cout << "Sequence de mouvements (" << path.size() << ") : \n";
+            for (Direction d : path) {
+                // Affiche ta direction (par exemple selon ton enum : Up, Down, Left, Right)
+                switch (d) {
+                case Direction::Up :
+                    std::cout << "up, ";
+                    break;
+                case Direction::Down :
+                    std::cout << "down, ";
+                    break;
+                case Direction::Left :
+                    std::cout << "left, ";
+                    break;
+                case Direction::Right :
+                    std::cout << "right, ";
+                    break;
+                default:
+                    break;
+                }
+
+            }
+
             return true;
         }
 
@@ -138,6 +184,9 @@ bool AStarSolver::solve() {
             if (closedList.count(neighborState)) {
                 continue;
             }
+
+            // We save the parent and the move that led to it, this way we can know what was the actions that led to the win
+            cameFrom.insert({neighborState, {currentNode.state, moveDir}});
 
             int tentativeGCost = currentNode.gCost + 1;
             int hCost = calculateHeuristic(neighborState);
