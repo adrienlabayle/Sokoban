@@ -7,6 +7,8 @@
 #include <queue>
 #include <set>
 #include <algorithm>
+#include <map>
+
 #include "AStarState.h"
 
 // Structure pour un nœud de l'arbre de recherche A*

@@ -3,12 +3,12 @@
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
-    , ui(new Ui::MainWindow), game(Load::loadMap(":/levels/levels/map_test.txt"))
+    , ui(new Ui::MainWindow), game(Load::loadMap(":/levels/levels/map_0.txt"))
 {
     ui->setupUi(this);
     ui->stackedWidget->setCurrentIndex(0);
 
-    menuBackground.load(":/images/images/menuBackground.jpg");
+    menuBackground.load(":/images/images/menuBackground.png");
 }
 
 MainWindow::~MainWindow()
@@ -38,6 +38,8 @@ void MainWindow::keyPressEvent(QKeyEvent * event){   //event loop, cest un peu l
         break;
     case Qt::Key_Down : game.map.movePlayer(Direction::Down);
         break;
+    case Qt::Key_Space : game.reset(Load::loadMap(":/levels/levels/map_0.txt"));
+        break;
     default:
         break;
     }
@@ -53,7 +55,7 @@ void MainWindow::showMenu(){
 }
 
 void MainWindow::showGame(){
-    game.reset(Load::loadMap(":/levels/levels/map_test.txt"));
+    game.reset(Load::loadMap(":/levels/levels/map_0.txt"));
     ui->stackedWidget->setCurrentIndex(1);
     this->repaint();
 }
