@@ -1,0 +1,16 @@
+15 19
+          xxxx     
+     xxxx x  x     
+   xxx  xxx+ x     
+  xx   P  +  x     
+ xx  + ++xx xx     
+ x  x+xx     x     
+ x x + ++ x xxx    
+ x   + x  x + xxxxx
+xxxx    x  ++ x   x
+xxxx xx +         x
+x-    xxx  xxxxxxxx
+x-- --x xxxx       
+x---x-x            
+x-----x            
+xxxxxxx            

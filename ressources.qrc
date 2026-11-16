@@ -10,5 +10,10 @@
     <qresource prefix="/levels">
         <file>levels/map_test.txt</file>
 	<file>levels/map_0.txt</file>
+	<file>levels/map_1.txt</file>
+	<file>levels/map_2.txt</file>
+	<file>levels/map_3.txt</file>
+	<file>levels/map_4.txt</file>
+	<file>levels/map_5.txt</file>
     </qresource>
 </RCC>

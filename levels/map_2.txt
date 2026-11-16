@@ -1,0 +1,12 @@
+11 22
+    xxxxx             
+    x   x             
+    x+  x             
+  xxx  +xxx           
+  x  +  + x           
+xxx x xxx x     xxxxxx
+x   x xxx xxxxxxx  --x
+x +  +             --x
+xxxxx xxxx xPxxxx  --x
+    x      xxx  xxxxxx
+    xxxxxxxx          
