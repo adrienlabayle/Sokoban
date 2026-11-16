@@ -11,14 +11,14 @@
 
 #include "AStarState.h"
 
-// Structure pour un nœud de l'arbre de recherche A*
+// structure of a node for the A* search tree
 struct AStarNode {
     AStarState state;
-    int gCost; // Coût réel depuis le départ (nombre de mouvements)
-    int hCost; // Estimation heuristique jusqu'au but
+    int gCost; // reel cost from the start (move count)
+    int hCost; // heuristique estimation to the goal
     inline int fCost() const { return gCost + hCost; }
 
-    // Pour trier la priority_queue (on veut le plus petit fCost en premier)
+    // to sort the priority_queue (we want the lowest fCost in first)
     bool operator>(const AStarNode& other) const {
         return fCost() > other.fCost();
     }
@@ -28,21 +28,18 @@ class AStarSolver {
 public:
     AStarSolver(const Map& initialMapArg);
 
-    // Lance la résolution. Renvoie une liste de directions (ou mouvements) pour réussir la map.
-    // Pour l'instant, on retourne un booléen pour savoir si une solution existe.
     bool solve();
 
 private:
     const Map* initialMap;
     std::vector<Coords> depots;
 
-    // Calcule l'heuristique (Distance de Manhattan pour commencer)
     int calculateHeuristic(const AStarState& state) const;
 
-    // Génère tous les états valides atteignables en 1 coup depuis l'état actuel
     std::vector<std::pair<AStarState, Direction>> getNeighbors(const AStarState& state) const;
 
-    // Petite fonction utilitaire pour simuler un mouvement de joueur/caisse sur un état donné
+    bool isCornerDeadlock(Coords coords) const;
+
     bool simulateMove(AStarState& state, Direction dir) const;
 };
 
