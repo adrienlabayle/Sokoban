@@ -3,11 +3,11 @@
 
 #pragma once
 
-#include <vector>
 #include <queue>
 #include <set>
 #include <algorithm>
 #include <map>
+#include <atomic>
 
 #include "AStarState.h"
 
@@ -25,20 +25,21 @@ struct AStarNode {
 };
 
 class AStarSolver {
-public:
-    AStarSolver(const Map& initialMapArg);
+    public:
+        AStarSolver(const Map& initialOriginalMap);
 
-    bool solve();
+        bool solve(const std::atomic<bool>& stopSolverFlag);
+        inline std::vector<Direction> getPathResult() const { return pathResult; }
 
-private:
-    const Map* initialMap;
-    std::vector<Coords> depots;
+    private:
+        InitialMap initialMap;
+        std::vector<Direction> pathResult;
 
-    int calculateHeuristic(const AStarState& state) const;
+        int calculateHeuristic(const AStarState& state) const;
 
-    std::vector<std::pair<AStarState, Direction>> getNeighbors(const AStarState& state) const;
+        std::vector<std::pair<AStarState, Direction>> getNeighbors(const AStarState& state) const;
 
-    bool isCornerDeadlock(Coords coords) const;
+        bool isCornerDeadlock(Coords coords) const;
 
     bool simulateMove(AStarState& state, Direction dir) const;
 };
