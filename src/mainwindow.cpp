@@ -3,7 +3,7 @@
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
-    , ui(new Ui::MainWindow), game(Load::loadMap(":/levels/levels/map_0.txt"))
+    , ui(new Ui::MainWindow), game(Load::loadMap(":/levels/levels/map_1.txt"))
 {
     ui->setupUi(this);
     ui->stackedWidget->setCurrentIndex(0);
@@ -30,21 +30,21 @@ void MainWindow::paintEvent(QPaintEvent* e){   //affiche a l'ecran tt les choses
 
 void MainWindow::keyPressEvent(QKeyEvent * event){   //event loop, cest un peu la boucle du jeu, on detecte les touche utiliser par le joueur afin deffectuer les action quil souhaite realiser
     switch (event->key()){
-    case Qt::Key_Left : game.map.movePlayer(Direction::Left);
+    case Qt::Key_Left : game.getMap().movePlayer(Direction::Left);
         break;
-    case Qt::Key_Right : game.map.movePlayer(Direction::Right);
+    case Qt::Key_Right : game.getMap().movePlayer(Direction::Right);
         break;
-    case Qt::Key_Up : game.map.movePlayer(Direction::Up);
+    case Qt::Key_Up : game.getMap().movePlayer(Direction::Up);
         break;
-    case Qt::Key_Down : game.map.movePlayer(Direction::Down);
+    case Qt::Key_Down : game.getMap().movePlayer(Direction::Down);
         break;
-    case Qt::Key_Space : game.reset(Load::loadMap(":/levels/levels/map_0.txt"));
+    case Qt::Key_Space : game.reset(Load::loadMap(":/levels/levels/map_1.txt"));
         break;
     default:
         break;
     }
 
-    if (game.map.winCheck()) showMenu();
+    if (game.getMap().winCheck()) showMenu();
 
     this->repaint();
 }
@@ -55,7 +55,7 @@ void MainWindow::showMenu(){
 }
 
 void MainWindow::showGame(){
-    game.reset(Load::loadMap(":/levels/levels/map_0.txt"));
+    game.reset(Load::loadMap(":/levels/levels/map_1.txt"));
     ui->stackedWidget->setCurrentIndex(1);
     this->repaint();
 }

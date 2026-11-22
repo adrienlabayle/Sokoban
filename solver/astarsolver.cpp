@@ -1,16 +1,8 @@
 #include "AStarSolver.h"
 #include <iostream>
 
-AStarSolver::AStarSolver(const Map& initialMapArg) : initialMap(&initialMapArg) {
-    int height = initialMap->getHeight();
-    int width = initialMap->getWidth();
-    for (int r = 0; r < height; ++r) {
-        for (int c = 0; c < width; ++c) {
-            if (initialMap->getCells({r, c}).getValue() == 2) {
-                depots.push_back({r, c});
-            }
-        }
-    }
+AStarSolver::AStarSolver(const Map& initialOriginalMap) : initialMap(initialOriginalMap){
+
 }
 
 // simple heuristique : sum of the manhattan distance between each box and his closest depot
@@ -20,7 +12,7 @@ int AStarSolver::calculateHeuristic(const AStarState& state) const {
     // for each box, find the minimal distance towards an available depot
     for (const auto& box : state.boxes) {
         int minDst = 999999;
-        for (const auto& depot : depots) {
+        for (const auto& depot : initialMap.depots) {
             int dst = std::abs(box.r - depot.r) + std::abs(box.c - depot.c);
             if (dst < minDst) {
                 minDst = dst;
@@ -46,12 +38,10 @@ bool AStarSolver::simulateMove(AStarState& state, Direction dir) const {
     }
 
     Coords wantedCoords = state.playerPos + Coords{dr, dc};
-    int height = initialMap->getHeight();
-    int width = initialMap->getWidth();
 
     // check if the wanted position is in the map and not a wall
-    if (wantedCoords.c >= 0 && wantedCoords.c < width && wantedCoords.r >= 0 && wantedCoords.r < height) {
-        if (initialMap->getCells(wantedCoords).getValue() == 1) {
+    if (wantedCoords.c >= 0 && wantedCoords.c < initialMap.width && wantedCoords.r >= 0 && wantedCoords.r < initialMap.height) {
+        if (initialMap.getCells(wantedCoords) == 1) {
             return false; // Wall
         }
 
@@ -62,8 +52,8 @@ bool AStarSolver::simulateMove(AStarState& state, Direction dir) const {
             Coords boxWantedCoords = {wantedCoords.r + dr, wantedCoords.c + dc};
 
             // check if the next cell is valid (in the map and not a wall or an other box)
-            if (boxWantedCoords.c >= 0 && boxWantedCoords.c < width && boxWantedCoords.r >= 0 && boxWantedCoords.r < height) {
-                if (initialMap->getCells(boxWantedCoords).getValue() != 1 && !isCornerDeadlock(boxWantedCoords)) { // we also check if the boxWantedCoords is not a corner
+            if (boxWantedCoords.c >= 0 && boxWantedCoords.c < initialMap.width && boxWantedCoords.r >= 0 && boxWantedCoords.r < initialMap.height) {
+                if (initialMap.getCells(boxWantedCoords) != 1 && !isCornerDeadlock(boxWantedCoords)) { // we also check if the boxWantedCoords is not a corner
                     auto itOtherBox = std::find(state.boxes.begin(), state.boxes.end(), boxWantedCoords);
                     if (itOtherBox == state.boxes.end()) {
                         // the cell at the wanted box coords is in the map, not a wall and not a box, so we can move both of the player and the box
@@ -101,24 +91,23 @@ std::vector<std::pair<AStarState, Direction>> AStarSolver::getNeighbors(const AS
 }
 
 bool AStarSolver::isCornerDeadlock(Coords coords) const {
-    if (initialMap->getCells(coords).getValue() == 2) return false; // if this is a depot, no matter what, corner or not, its a legit case
+    if (initialMap.getCells(coords) == 2) return false; // if this is a depot, no matter what, corner or not, its a legit case
 
     Coords directions[] = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}}; // in the clockwise direction
 
-    int height = initialMap->getHeight();
-    int width = initialMap->getWidth();
-
     for (int dir = 0; dir < 4; dir++) {
         Coords wantedCoords = coords + directions[dir];
-        if (wantedCoords.c >= 0 && wantedCoords.c < width && wantedCoords.r >= 0 && wantedCoords.r < height)
-            if(initialMap->getCells(wantedCoords).getValue() == 1)
+        if (wantedCoords.c >= 0 && wantedCoords.c < initialMap.width && wantedCoords.r >= 0 && wantedCoords.r < initialMap.height)
+            if(initialMap.getCells(wantedCoords) == 1)
             {
                 // we check the two neighbors edge (not the one in oposition direction), this way if one of the two edges is a wall, there is a corner
                 Coords neighborEdge1 = coords + directions[(((dir - 1) % 4) + 4) % 4];
                 Coords neighborEdge2 = coords + directions[(((dir + 1) % 4) + 4) % 4];
 
-                bool edge1IsWall = (neighborEdge1.c >= 0 && neighborEdge1.c < width && neighborEdge1.r >= 0 && neighborEdge1.r < height && initialMap->getCells(neighborEdge1).getValue() == 1);
-                bool edge2IsWall = (neighborEdge2.c >= 0 && neighborEdge2.c < width && neighborEdge2.r >= 0 && neighborEdge2.r < height && initialMap->getCells(neighborEdge2).getValue() == 1);
+                bool edge1IsWall = (neighborEdge1.c >= 0 && neighborEdge1.c < initialMap.width &&
+                                    neighborEdge1.r >= 0 && neighborEdge1.r < initialMap.height && initialMap.getCells(neighborEdge1) == 1);
+                bool edge2IsWall = (neighborEdge2.c >= 0 && neighborEdge2.c < initialMap.width &&
+                                    neighborEdge2.r >= 0 && neighborEdge2.r < initialMap.height && initialMap.getCells(neighborEdge2) == 1);
 
                 if(edge1IsWall || edge2IsWall)
                     return true;
@@ -133,9 +122,9 @@ bool AStarSolver::isCornerDeadlock(Coords coords) const {
 
 
 // main algorithme A*
-bool AStarSolver::solve() {
+bool AStarSolver::solve(const std::atomic<bool>& stopSolverFlag) {
     // 1. build the initial state from the map
-    AStarState startState(*initialMap);
+    AStarState startState(initialMap);
 
     // 2. data structure of the A*; the openList is a heap that pop the best AStarNode, the one with the lowest fCost
     std::priority_queue<AStarNode, std::vector<AStarNode>, std::greater<AStarNode>> openList;
@@ -151,7 +140,7 @@ bool AStarSolver::solve() {
     int startH = calculateHeuristic(startState);
     openList.push({startState, 0, startH});
 
-    while (!openList.empty()) {
+    while (!openList.empty() && !stopSolverFlag) {
         // get the node with the lowest fCost
         AStarNode currentNode = openList.top();
         openList.pop();
@@ -161,7 +150,6 @@ bool AStarSolver::solve() {
             std::cout << "Solution trouvee en " << currentNode.gCost << " mouvements !" << std::endl;
 
             // reconstruction of the path
-            std::vector<Direction> path;
             AStarState currentState = currentNode.state;
 
             // As long as we haven't reached back to the beginning (the initial state has no parent in cameFrom)
@@ -170,18 +158,18 @@ bool AStarSolver::solve() {
                 const AStarState& previousState = it->second.first;
                 Direction move = it->second.second;
 
-                path.push_back(move);
+                pathResult.push_back(move);
                 currentState = previousState;
 
                 it = cameFrom.find(currentState);
             }
 
             // we reached back from the end, so the path is upside down
-            std::reverse(path.begin(), path.end());
+            std::reverse(pathResult.begin(), pathResult.end());
 
             // ////////////////////////////////////////////////////////// ici prendre la sequence et lutiliser pour deplacer l'ia en direct dans le jeu !!!!
-            std::cout << "Sequence de mouvements (" << path.size() << ") : \n";
-            for (Direction d : path) {
+            std::cout << "Sequence de mouvements (" << pathResult.size() << ") : \n";
+            for (Direction d : pathResult) {
                 // Affiche ta direction (par exemple selon ton enum : Up, Down, Left, Right)
                 switch (d) {
                 case Direction::Up :
