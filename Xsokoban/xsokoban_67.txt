@@ -1,0 +1,13 @@
+12 20
+xxxxxxxxxxxxxxxxxxxx
+xxxxxPxxx-xx---xx  x
+xxxxx+  --x---x    x
+xxxx    ------x  + x
+xxx  + x-----xx x xx
+xx  ++x xxxxx  + + x
+xx +x +    xx  ++  x
+xx  x  x    x +  + x
+xx   ++ xxx x+xx   x
+xx +x      + +  + xx
+xxx    x    x    xxx
+xxxxxxxxxxxxxxxxxxxx
