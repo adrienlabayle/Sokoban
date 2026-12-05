@@ -76,11 +76,15 @@ bool AStarSolver::simulateMove(AStarState& state, Direction dir) const {
 }
 
 // generate the valid neighbors (simulate the move for each direction and stock the given stats)
-std::vector<std::pair<AStarState, Direction>> AStarSolver::getNeighbors(const AStarState& state) const {
+std::vector<std::pair<AStarState, Direction>> AStarSolver::getNeighbors(const AStarState& state, const std::atomic<bool>& stopSolverFlag) const {
     std::vector<std::pair<AStarState, Direction>> neighbors;
     Direction directions[] = {Direction::Up, Direction::Down, Direction::Left, Direction::Right};
 
     for (Direction dir : directions) {
+        if (stopSolverFlag) { // check if we need to stop before the thread compute a entire neighbor
+            break;
+        }
+
         AStarState newState = state; // copy of the actual state
         if (simulateMove(newState, dir)) {
             neighbors.push_back({newState, dir});
@@ -119,7 +123,7 @@ bool AStarSolver::isCornerDeadlock(Coords coords) const {
     return false;
 }
 
-
+// ///////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // main algorithme A*
 bool AStarSolver::solve(const std::atomic<bool>& stopSolverFlag) {
@@ -128,13 +132,13 @@ bool AStarSolver::solve(const std::atomic<bool>& stopSolverFlag) {
 
     // 2. data structure of the A*; the openList is a heap that pop the best AStarNode, the one with the lowest fCost
     std::priority_queue<AStarNode, std::vector<AStarNode>, std::greater<AStarNode>> openList;
-    std::set<AStarState> closedList; // the closedList is a bst(binary search tree) self-balanced by the black-red rotations logics
+    std::unordered_set<AStarState, AStarStateHash> closedList; // the closedList is a bst(binary search tree) self-balanced by the black-red rotations logics
     // the goal of the closedList is to archive all the state already seen,
     // this way we dont have to modify the AStarNodes in the openList whene needed which is not really possible,
     // instead we just add a new node in the openList and check in the closedList each time if the current state has been already seen
 
     // a map to memorize where we come from : current state -> {last state, done move}
-    std::map<AStarState, std::pair<AStarState, Direction>> cameFrom; // the map is based on a red-black tree, exactly like the std::set
+    std::unordered_map<AStarState, std::pair<AStarState, Direction>, AStarStateHash> cameFrom; // the map is based on a red-black tree, exactly like the std::set
 
     // 3. put the initial AStarNode in the openList
     int startH = calculateHeuristic(startState);
@@ -200,9 +204,13 @@ bool AStarSolver::solve(const std::atomic<bool>& stopSolverFlag) {
         closedList.insert(currentNode.state);
 
         // explore the neighbors (4 directions)
-        for (auto& [neighborState, moveDir] : getNeighbors(currentNode.state)) {
+        for (auto& [neighborState, moveDir] : getNeighbors(currentNode.state, stopSolverFlag)) {
             if (closedList.count(neighborState)) {
                 continue;
+            }
+
+            if (stopSolverFlag) {
+                break;
             }
 
             // We save the parent and the move that led to it, this way we can know what was the actions that led to the win

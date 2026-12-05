@@ -4,9 +4,9 @@
 #pragma once
 
 #include <queue>
-#include <set>
+#include <unordered_set>
 #include <algorithm>
-#include <map>
+#include <unordered_map>
 #include <atomic>
 
 #include "AStarState.h"
@@ -37,7 +37,7 @@ class AStarSolver {
 
         int calculateHeuristic(const AStarState& state) const;
 
-        std::vector<std::pair<AStarState, Direction>> getNeighbors(const AStarState& state) const;
+        std::vector<std::pair<AStarState, Direction>> getNeighbors(const AStarState& state, const std::atomic<bool>& stopSolverFlag) const;
 
         bool isCornerDeadlock(Coords coords) const;
 

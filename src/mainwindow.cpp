@@ -25,6 +25,12 @@ void MainWindow::paintEvent(QPaintEvent* e){   //affiche a l'ecran tt les choses
     }
     else if(ui->stackedWidget->currentIndex()==1){
         game.show(&painter, width(),height());
+        if (game.tryGetSolverResult() != std::nullopt) {
+            std::cout << "solution trouee" << std::endl;
+        }
+        else {
+            std::cout << "pas de solution trouvee" << std::endl;
+        }
     }
 }
 

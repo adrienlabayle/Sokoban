@@ -71,6 +71,29 @@ struct AStarState {
     bool operator==(const AStarState& other) const {
         return playerPos == other.playerPos && boxes == other.boxes;
     }
+
+    std::size_t hash() const noexcept {
+        std::size_t seed = 0;
+        auto hashCombine = [&seed](std::size_t h) {
+            seed ^= h + 0x9e3779b97f4a7c15ULL + (seed << 6) + (seed >> 2);
+        };
+
+        hashCombine(std::hash<int>{}(playerPos.r));
+        hashCombine(std::hash<int>{}(playerPos.c));
+
+        for (const auto& box : boxes) {
+            hashCombine(std::hash<int>{}(box.r));
+            hashCombine(std::hash<int>{}(box.c));
+        }
+
+        return seed;
+    }
+};
+
+struct AStarStateHash {
+    std::size_t operator()(const AStarState& s) const noexcept {
+        return s.hash();
+    }
 };
 
 #endif // ASTARSTATE_H

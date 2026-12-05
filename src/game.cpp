@@ -15,7 +15,12 @@ void Game::stopSolver()
 {
     stopSolverFlag = true; // warn the solver that it must stop
     if (solverThread.joinable()) {
+        auto startJoin = std::chrono::steady_clock::now();
         solverThread.join();
+        auto endJoin = std::chrono::steady_clock::now();
+
+        auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(endJoin - startJoin).count();
+        std::cout << "[Debug] solverThread.join() a pris : " << elapsedMs << " ms" << std::endl;
     }
     stopSolverFlag = false;
 }
@@ -32,7 +37,6 @@ void Game::startSolver()
 
     // we make the secondary thread spawn
     solverThread = std::thread([this]() {
-        // Note : idéalement passer &stopSolverFlag à solve() pour pouvoir l'interrompre en plein milieu
         bool found = aStarSolver.solve(stopSolverFlag);
 
         std::lock_guard<std::mutex> lock(resultMutex);
