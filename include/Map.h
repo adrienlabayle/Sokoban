@@ -24,6 +24,8 @@ class Map {
 
     public:
         Map(int width = 0, int height = 0);
+        Map(const Map& other);
+        Map& operator=(const Map& other);
 
         bool moveBox(Coords pos, Coords wantedPos);
         void movePlayer(Direction dir);

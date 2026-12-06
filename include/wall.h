@@ -9,7 +9,7 @@ class Wall : public StaticEntity {
         Wall(Coords coords);
 
         int getValue() const override;
-
+        std::unique_ptr<StaticEntity> clone() const override;
 };
 
 #endif // WALL_H

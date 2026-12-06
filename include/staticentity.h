@@ -9,5 +9,6 @@ class StaticEntity : public Entity {
         StaticEntity(Coords coords);
 
         virtual int getValue() const = 0;
+        virtual std::unique_ptr<StaticEntity> clone() const = 0;
 };
 #endif // STATICENTITY_H

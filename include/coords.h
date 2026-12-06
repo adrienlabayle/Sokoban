@@ -1,6 +1,8 @@
 #ifndef COORDS_H
 #define COORDS_H
 
+#include <memory>
+
 struct Coords {
     int r;
     int c;

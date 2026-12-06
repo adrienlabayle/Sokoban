@@ -8,9 +8,11 @@ INCLUDEPATH += $$PWD/include \
 SOURCES += \
     solver/astar.cpp \
     solver/astarsolver.cpp \
+    src/AgainstAiGame.cpp \
     src/Box.cpp \
     src/Depot.cpp \
     src/Load.cpp \
+    src/SingleGame.cpp \
     src/display.cpp \
     src/entity.cpp \
     src/floor.cpp \
@@ -24,10 +26,12 @@ SOURCES += \
     src/wall.cpp
 
 HEADERS += \
+    include/AgainstAiGame.h \
     include/Box.h \
     include/Depot.h \
     include/Load.h \
     include/Map.h \
+    include/SingleGame.h \
     include/coords.h \
     include/display.h \
     include/entity.h \

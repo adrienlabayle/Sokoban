@@ -3,7 +3,7 @@
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
-    , ui(new Ui::MainWindow), game(Load::loadMap(":/levels/levels/map_1.txt"))
+    , ui(new Ui::MainWindow), game(Load::loadMap(":/levels/Xsokoban/xsokoban_01.txt"))
 {
     ui->setupUi(this);
     ui->stackedWidget->setCurrentIndex(0);
@@ -44,7 +44,7 @@ void MainWindow::keyPressEvent(QKeyEvent * event){   //event loop, cest un peu l
         break;
     case Qt::Key_Down : game.getMap().movePlayer(Direction::Down);
         break;
-    case Qt::Key_Space : game.reset(Load::loadMap(":/levels/levels/map_1.txt"));
+    case Qt::Key_Space : game.reset(Load::loadMap(":/levels/Xsokoban/xsokoban_01.txt"));
         break;
     default:
         break;
@@ -61,7 +61,7 @@ void MainWindow::showMenu(){
 }
 
 void MainWindow::showGame(){
-    game.reset(Load::loadMap(":/levels/levels/map_1.txt"));
+    game.reset(Load::loadMap(":/levels/Xsokoban/xsokoban_01.txt"));
     ui->stackedWidget->setCurrentIndex(1);
     this->repaint();
 }

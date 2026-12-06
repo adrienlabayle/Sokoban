@@ -1,6 +1,6 @@
 #ifndef GAME_H
 #define GAME_H
-
+/*
 #include <iostream>
 #include <vector>
 #include <thread>
@@ -40,6 +40,28 @@ class Game {
         std::optional<std::vector<Direction>> tryGetSolverResult();
 
         Map& getMap();
+};
+*/
+#pragma once
+
+#include <QPainter>
+#include "map.h"
+#include "display.h"
+
+class Game {
+public:
+    explicit Game(Map&& m);
+    virtual ~Game() = default;
+
+    virtual void show(QPainter* p, int width, int height) const;
+    virtual void reset(Map&& m);
+
+    Map& getMap();
+    const Map& getMap() const;
+
+protected:
+    Map map;
+    Display display;
 };
 
 #endif // GAME_H

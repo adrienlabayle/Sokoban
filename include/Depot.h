@@ -9,7 +9,7 @@ class Depot : public StaticEntity {
         Depot(Coords coords);
 
         int getValue() const override;
-
+        std::unique_ptr<StaticEntity> clone() const override;
 };
 
 #endif // DEPOT_H

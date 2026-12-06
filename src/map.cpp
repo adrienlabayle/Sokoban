@@ -6,6 +6,33 @@ Map::Map(int w, int h) :
 
 }
 
+Map::Map(const Map& other)
+    : height(other.height) , width(other.width) , player(other.player)
+    , boxes(other.boxes) , cells(other.cells.size())
+{
+    for (size_t i = 0; i < other.cells.size(); ++i) {
+        if (other.cells[i]) {
+            cells[i] = other.cells[i]->clone();
+        }
+    }
+}
+
+Map& Map::operator=(const Map& other)
+{
+    if (this == &other) {
+        return *this;
+    }
+
+    Map temp(other); // copy-and-swap : réutilise le constructeur de recopie proprement
+    height = temp.height;
+    width = temp.width;
+    player = std::move(temp.player);
+    boxes = std::move(temp.boxes);
+    cells = std::move(temp.cells);
+
+    return *this;
+}
+
 // Member methods
 
 bool Map::moveBox(Coords coords, Coords wantedCoords){

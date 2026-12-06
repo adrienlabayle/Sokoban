@@ -5,6 +5,8 @@
 #include <QKeyEvent>
 
 #include "game.h"
+#include "singlegame.h"
+#include "againstaigame.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -30,7 +32,7 @@ class MainWindow : public QMainWindow{
 
     private:
         Ui::MainWindow *ui;
-        Game game;
+        std::unique_ptr<Game> currentGame;
 
         QPixmap menuBackground;
 

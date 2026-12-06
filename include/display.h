@@ -14,9 +14,12 @@ class Display {
         QPixmap playerTexture{":/images/images/player.png"};
         QPixmap boxDoneTexture{":/images/images/boxDone.png"};
 
+        void drawSingleMap(QPainter* p, const QRect& area, const Map& map) const;
+
     public:
         Display();
         void DisplayMap(QPainter* p, int width, int height, const Map& map) const;
+        void DisplayMap(QPainter* p, int width, int height, const Map& playerMap, const Map& aiMap) const;
 
 };
 
