@@ -28,13 +28,26 @@ class MainWindow : public QMainWindow{
         void showGame();
 
     private slots:
-        void on_menuPlayButton_clicked();
+        // menu principal
+        void on_soloButton_clicked();
+        void on_versusButton_clicked();
+        void on_botButton_clicked();
+
+        // page de choix du niveau
+        void on_playButton_clicked();
+
+        // page de jeu
+        void on_previousButton_clicked();
+        void on_nextButton_clicked();
+        void on_exitButton_clicked();
 
     private:
         Ui::MainWindow *ui;
-        std::unique_ptr<Game> currentGame;
+        std::unique_ptr<Game> currentGame; // nullptr tant qu'aucune partie n'est lancee
 
         QPixmap menuBackground;
+
+        Map loadSelectedLevel() const;
 
 };
 #endif // MAINWINDOW_H
