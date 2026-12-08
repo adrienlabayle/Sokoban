@@ -18,9 +18,10 @@ public:
 
     void show(QPainter* p, int width, int height) const override;
     void reset(Map&& m) override;
+    bool checkWin() const override;
 
     std::optional<std::vector<Direction>> tryGetSolverResult();
-    void stepAi(Direction dir); // à relier à ta fonction de mouvement sur aiMap
+    void stepAi() override;
 
 private:
     Map aiMap;
@@ -29,6 +30,8 @@ private:
     std::thread solverThread;
     std::mutex resultMutex;
     std::optional<std::vector<Direction>> solverResult;
+    int aiStepIndex = 0;
+    std::vector<Direction> aiResult;
     std::atomic<bool> stopSolverFlag{false};
 
     void startSolver();

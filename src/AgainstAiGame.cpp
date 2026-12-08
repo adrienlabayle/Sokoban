@@ -4,8 +4,8 @@
 
 AgainstAiGame::AgainstAiGame(Map&& m)
     : Game(std::move(m))
-    , aiMap(map)          // copie de la map de départ (nécessite que Map soit copiable)
-    , aStarSolver(aiMap)  // ou InitialMap construite depuis la map de départ
+    , aiMap(map)
+    , aStarSolver(aiMap)
 {
     startSolver();
 }
@@ -65,11 +65,18 @@ std::optional<std::vector<Direction>> AgainstAiGame::tryGetSolverResult()
     return std::nullopt;
 }
 
-void AgainstAiGame::stepAi(Direction dir)
-{
-    // À relier à la méthode de mouvement sur aiMap, par exemple :
-    // aiMap.movePlayer(dir);
-    (void)dir;
+void AgainstAiGame::stepAi() {
+    if (aiStepIndex >= aiResult.size()) {
+        auto res = tryGetSolverResult();
+        if (res.has_value() && !res->empty()) {
+            aiResult = std::move(*res);
+            aiStepIndex = 0;
+        }
+    }
+    else {
+        Direction dir = aiResult[aiStepIndex++];
+        aiMap.movePlayer(dir);
+    }
 }
 
 void AgainstAiGame::show(QPainter* p, int width, int height) const
@@ -84,4 +91,9 @@ void AgainstAiGame::reset(Map&& m)
     aiMap = map;
     aStarSolver = AStarSolver(aiMap);
     startSolver();
+}
+
+bool AgainstAiGame::checkWin() const
+{
+    return (map.winCheck() || aiMap.winCheck());
 }

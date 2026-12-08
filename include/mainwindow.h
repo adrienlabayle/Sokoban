@@ -4,6 +4,7 @@
 #include <QMainWindow>
 #include <QKeyEvent>
 #include <QDir>
+#include <QTimer>
 
 #include "game.h"
 #include "singlegame.h"
@@ -42,10 +43,14 @@ class MainWindow : public QMainWindow{
         void on_nextButton_clicked();
         void on_exitButton_clicked();
 
+        // AI timer
+        void onAiTick();
+
     private:
         Ui::MainWindow *ui;
         std::unique_ptr<Game> currentGame;
         int gameType = 0;
+        QTimer* aiTimer = nullptr;
 
         QPixmap menuBackground;
 

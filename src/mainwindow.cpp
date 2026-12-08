@@ -15,6 +15,9 @@ MainWindow::MainWindow(QWidget *parent)
         }
     }
 
+    aiTimer = new QTimer(this);
+    connect(aiTimer, &QTimer::timeout, this, &MainWindow::onAiTick);
+
     menuBackground.load(":/images/images/menuBackground.png");
 }
 
@@ -58,7 +61,7 @@ void MainWindow::keyPressEvent(QKeyEvent * event){   //event loop, cest un peu l
         break;
     }
 
-    if (currentGame->getMap().winCheck()) showMenu();
+    if (currentGame->checkWin()) showMenu();
 
     this->repaint();
 }
@@ -67,8 +70,14 @@ Map MainWindow::loadSelectedLevel() const {
     return Load::loadMap(ui->levelComboBox->currentData().toString().toStdString());
 }
 
+void MainWindow::onAiTick() {
+    currentGame->stepAi();
+    this->repaint();
+}
+
 void MainWindow::showMenu(){
     currentGame.reset();
+    aiTimer->stop();
     ui->stackedWidget->setCurrentWidget(ui->menu);
     this->repaint();
 }
@@ -85,7 +94,9 @@ void MainWindow::showGame(){
         break;
     }
 
-    // on ne peut pas aller avant le premier niveau ni apres le dernier we cannot go before the first level either after the last
+    aiTimer->start(500);
+
+    // we cannot go before the first level either after the last
     ui->previousButton->setEnabled(ui->levelComboBox->currentIndex() > 0);
     ui->nextButton->setEnabled(ui->levelComboBox->currentIndex() < ui->levelComboBox->count() - 1);
 
@@ -107,7 +118,7 @@ void MainWindow::on_botButton_clicked()
     this->repaint();
 }
 
-// to do
+// to do ____
 
 void MainWindow::on_versusButton_clicked()
 {
@@ -116,6 +127,7 @@ void MainWindow::on_versusButton_clicked()
     this->repaint();
 }
 
+// ____
 
 void MainWindow::on_playButton_clicked()
 {
