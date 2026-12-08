@@ -3,10 +3,17 @@
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
-    , ui(new Ui::MainWindow), game(Load::loadMap(":/levels/Xsokoban/xsokoban_01.txt"))
+    , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
     ui->stackedWidget->setCurrentIndex(0);
+
+    // fill the combo box with the ressource levels (printed text = file name, data = path)
+    for (const QString& dossier : {":/levels/levels", ":/levels/Xsokoban"}) {
+        for (const QString& fichier : QDir(dossier).entryList(QDir::Files)) {
+            ui->levelComboBox->addItem(fichier, dossier + "/" + fichier);
+        }
+    }
 
     menuBackground.load(":/images/images/menuBackground.png");
 }
@@ -16,57 +23,118 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
-void MainWindow::paintEvent(QPaintEvent* e){   //affiche a l'ecran tt les choses a afficher
+void MainWindow::paintEvent(QPaintEvent* e){
     QWidget::paintEvent(e);
     QPainter painter(this);
 
-    if(ui->stackedWidget->currentIndex()==0){
-        painter.drawPixmap(rect(), menuBackground);
+    if (ui->stackedWidget->currentWidget() == ui->game) {
+        if (currentGame) {
+            currentGame->show(&painter, width(), height());
+        }
     }
-    else if(ui->stackedWidget->currentIndex()==1){
-        game.show(&painter, width(),height());
-        if (game.tryGetSolverResult() != std::nullopt) {
-            std::cout << "solution trouee" << std::endl;
-        }
-        else {
-            std::cout << "pas de solution trouvee" << std::endl;
-        }
+    else {
+        painter.drawPixmap(rect(), menuBackground);
     }
 }
 
 void MainWindow::keyPressEvent(QKeyEvent * event){   //event loop, cest un peu la boucle du jeu, on detecte les touche utiliser par le joueur afin deffectuer les action quil souhaite realiser
+    // the key press are useful only during a game
+    if (ui->stackedWidget->currentWidget() != ui->game || !currentGame) {
+        return;
+    }
+
     switch (event->key()){
-    case Qt::Key_Left : game.getMap().movePlayer(Direction::Left);
+    case Qt::Key_Left : currentGame->getMap().movePlayer(Direction::Left);
         break;
-    case Qt::Key_Right : game.getMap().movePlayer(Direction::Right);
+    case Qt::Key_Right : currentGame->getMap().movePlayer(Direction::Right);
         break;
-    case Qt::Key_Up : game.getMap().movePlayer(Direction::Up);
+    case Qt::Key_Up : currentGame->getMap().movePlayer(Direction::Up);
         break;
-    case Qt::Key_Down : game.getMap().movePlayer(Direction::Down);
+    case Qt::Key_Down : currentGame->getMap().movePlayer(Direction::Down);
         break;
-    case Qt::Key_Space : game.reset(Load::loadMap(":/levels/Xsokoban/xsokoban_01.txt"));
+    case Qt::Key_Space : currentGame->reset(loadSelectedLevel());
         break;
     default:
         break;
     }
 
-    if (game.getMap().winCheck()) showMenu();
+    if (currentGame->getMap().winCheck()) showMenu();
 
     this->repaint();
 }
 
+Map MainWindow::loadSelectedLevel() const {
+    return Load::loadMap(ui->levelComboBox->currentData().toString().toStdString());
+}
+
 void MainWindow::showMenu(){
-    ui->stackedWidget->setCurrentIndex(0);
+    currentGame.reset();
+    ui->stackedWidget->setCurrentWidget(ui->menu);
     this->repaint();
 }
 
 void MainWindow::showGame(){
-    game.reset(Load::loadMap(":/levels/Xsokoban/xsokoban_01.txt"));
-    ui->stackedWidget->setCurrentIndex(1);
+    switch (gameType) {
+    case 0:
+        currentGame = std::make_unique<SingleGame>(loadSelectedLevel());
+        break;
+    case 1:
+        currentGame = std::make_unique<AgainstAiGame>(loadSelectedLevel());
+        break;
+    default :
+        break;
+    }
+
+    // on ne peut pas aller avant le premier niveau ni apres le dernier we cannot go before the first level either after the last
+    ui->previousButton->setEnabled(ui->levelComboBox->currentIndex() > 0);
+    ui->nextButton->setEnabled(ui->levelComboBox->currentIndex() < ui->levelComboBox->count() - 1);
+
+    ui->stackedWidget->setCurrentWidget(ui->game);
     this->repaint();
 }
 
-void MainWindow::on_menuPlayButton_clicked()
+void MainWindow::on_soloButton_clicked()
+{
+    gameType = 0;
+    ui->stackedWidget->setCurrentWidget(ui->levelPage);
+    this->repaint();
+}
+
+void MainWindow::on_botButton_clicked()
+{
+    gameType = 1;
+    ui->stackedWidget->setCurrentWidget(ui->levelPage);
+    this->repaint();
+}
+
+// to do
+
+void MainWindow::on_versusButton_clicked()
+{
+    gameType = 2;
+    ui->stackedWidget->setCurrentWidget(ui->versusPage);
+    this->repaint();
+}
+
+
+void MainWindow::on_playButton_clicked()
 {
     showGame();
+}
+
+void MainWindow::on_previousButton_clicked()
+{
+    ui->levelComboBox->setCurrentIndex(ui->levelComboBox->currentIndex() - 1);
+    showGame();
+}
+
+void MainWindow::on_nextButton_clicked()
+{
+    ui->levelComboBox->setCurrentIndex(ui->levelComboBox->currentIndex() + 1);
+    showGame();
+}
+
+void MainWindow::on_exitButton_clicked()
+{
+    showMenu();
 }

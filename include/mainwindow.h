@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include <QKeyEvent>
+#include <QDir>
 
 #include "game.h"
 #include "singlegame.h"
@@ -28,13 +29,27 @@ class MainWindow : public QMainWindow{
         void showGame();
 
     private slots:
-        void on_menuPlayButton_clicked();
+        // main menu
+        void on_soloButton_clicked();
+        void on_versusButton_clicked();
+        void on_botButton_clicked();
+
+        // level page
+        void on_playButton_clicked();
+
+        // game page
+        void on_previousButton_clicked();
+        void on_nextButton_clicked();
+        void on_exitButton_clicked();
 
     private:
         Ui::MainWindow *ui;
         std::unique_ptr<Game> currentGame;
+        int gameType = 0;
 
         QPixmap menuBackground;
+
+        Map loadSelectedLevel() const;
 
 };
 #endif // MAINWINDOW_H

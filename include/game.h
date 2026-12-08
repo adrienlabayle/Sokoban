@@ -45,8 +45,10 @@ class Game {
 #pragma once
 
 #include <QPainter>
+
 #include "map.h"
 #include "display.h"
+#include "Load.h"
 
 class Game {
 public:
