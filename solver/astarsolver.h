@@ -36,9 +36,8 @@ class AStarSolver {
         std::vector<Direction> pathResult;
 
         int calculateHeuristic(const AStarState& state) const;
-
         std::vector<std::pair<AStarState, Direction>> getNeighbors(const AStarState& state, const std::atomic<bool>& stopSolverFlag) const;
-
+        std::vector<std::vector<bool>> reachableFromPlayer(const AStarState& state) const;
         bool isCornerDeadlock(Coords coords) const;
 
     bool simulateMove(AStarState& state, Direction dir) const;

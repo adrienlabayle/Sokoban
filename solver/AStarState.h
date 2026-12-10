@@ -88,6 +88,15 @@ struct AStarState {
 
         return seed;
     }
+
+    bool isBox(Coords coords) const {
+        for (const auto& box : boxes) {
+            if (box == coords) {
+                return true;
+            }
+        }
+        return false;
+    }
 };
 
 struct AStarStateHash {

@@ -75,23 +75,71 @@ bool AStarSolver::simulateMove(AStarState& state, Direction dir) const {
     return false;
 }
 
-// generate the valid neighbors (simulate the move for each direction and stock the given stats)
+// generate the valid neighbors (simulate the move for each reachable boxes and each directions and stock the given stats)
 std::vector<std::pair<AStarState, Direction>> AStarSolver::getNeighbors(const AStarState& state, const std::atomic<bool>& stopSolverFlag) const {
     std::vector<std::pair<AStarState, Direction>> neighbors;
-    Direction directions[] = {Direction::Up, Direction::Down, Direction::Left, Direction::Right};
 
-    for (Direction dir : directions) {
-        if (stopSolverFlag) { // check if we need to stop before the thread compute a entire neighbor
-            break;
-        }
+    int h = initialMap.height;
+    int w = initialMap.width;
 
-        AStarState newState = state; // copy of the actual state
-        if (simulateMove(newState, dir)) {
-            neighbors.push_back({newState, dir});
+    Coords directionsC[4] = {{-1, 0}, {0, 1}, {1, 0}, {0, -1}};
+    Direction directionsD[4] = {Direction::Up, Direction::Right, Direction::Down, Direction::Left};
+
+    std::vector<std::vector<bool>> reachable = reachableFromPlayer(state);
+
+    for (auto& box : state.boxes) {
+        for (int k = 0; k < 4; k++) {
+            if (stopSolverFlag.load()) {
+                return neighbors;
+            }
+
+            Coords pushFrom = box + directionsC[k];
+            if (pushFrom.r >= 0 && pushFrom.r < h && pushFrom.c >= 0 && pushFrom.c < w) {
+                if (reachable[pushFrom.r][pushFrom.c]) {
+                    AStarState newState = state; // copy of the actual state
+                    newState.playerPos = pushFrom;
+
+                    Direction pushDir = directionsD[(k + 2) % 4]; // clockwise direction, so if k = 2, which is down direction, we got 2+2%4 = 0 = up direction
+                    if (simulateMove(newState, pushDir)) {
+                        neighbors.push_back({newState, pushDir});
+                    }
+                }
+            }
         }
     }
 
     return neighbors;
+}
+
+std::vector<std::vector<bool>> AStarSolver::reachableFromPlayer(const AStarState& state) const{
+    int h = initialMap.height;
+    int w = initialMap.width;
+    std::vector<std::vector<bool>> visited(h, std::vector<bool>(w, false));
+    std::queue<Coords> q;
+
+    auto start = state.playerPos;
+    visited[start.r][start.c] = true;
+    q.push(start);
+
+    const int di[4] = {-1, 1, 0, 0};
+    const int dj[4] = {0, 0, -1, 1};
+
+    while (!q.empty()) {
+        auto [ci, cj] = q.front();
+        q.pop();
+
+        for (int k = 0; k < 4; k++) {
+            int ni = ci + di[k];
+            int nj = cj + dj[k];
+            if (ni < 0 || ni >= h || nj < 0 || nj >= w) continue;
+            if (visited[ni][nj]) continue;
+            if ((initialMap.getCells({ni, nj}) == 1) || state.isBox({ni, nj})) continue;
+
+            visited[ni][nj] = true;
+            q.push({ni, nj});
+        }
+    }
+    return visited;
 }
 
 bool AStarSolver::isCornerDeadlock(Coords coords) const {
